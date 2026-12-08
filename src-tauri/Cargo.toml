@@ -1,0 +1,50 @@
+[package]
+name = "sql-manager"
+version = "0.1.0"
+description = "本地 SQL 管理工具"
+authors = ["bozz"]
+edition = "2024"
+publish = false
+
+[lib]
+name = "sql_manager_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", optional = true }
+tauri-plugin-dialog = { version = "2", optional = true }
+tauri-plugin-opener = { version = "2", optional = true }
+async-trait = "0.1"
+aes-gcm = "0.10"
+base64 = "0.22"
+chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
+hex = "0.4"
+keyring = { version = "3", optional = true, default-features = false, features = ["sync-secret-service", "windows-native", "apple-native"] }
+libsqlite3-sys = { version = "0.30", features = ["bundled"] }
+rand = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls", "sqlite", "mysql", "chrono", "uuid", "macros", "derive"] }
+thiserror = "2"
+tokio = { version = "1", features = ["fs", "io-util", "macros", "rt-multi-thread", "sync", "time"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["fmt", "std"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+[features]
+default = ["gui"]
+gui = ["tauri", "tauri-plugin-dialog", "tauri-plugin-opener"]
+# 需要 pkg-config 与 libdbus-1-dev（Windows / macOS 不需要 dbus）。未启用时密码使用本地 AES-256-GCM 文件。
+os-keyring = ["dep:keyring"]
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true
